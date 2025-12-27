@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDF RAG System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            padding: 30px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .main-content {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .upload-section, .chat-section {
+            flex: 1;
+            min-width: 300px;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        .section-title {
+            color: #4a44c6;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #6c63ff;
+            font-size: 1.5rem;
+        }
+        
+        .upload-box {
+            border: 3px dashed #ddd;
+            border-radius: 10px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 20px;
+        }
+        
+        .upload-box:hover {
+            border-color: #6c63ff;
+            background: #f8f9ff;
+        }
+        
+        .upload-box i {
+            font-size: 50px;
+            color: #6c63ff;
+            margin-bottom: 15px;
+        }
+        
+        .upload-box h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .browse-btn {
+            background: #6c63ff;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            margin-top: 20px;
+            transition: all 0.3s;
+        }
+        
+        .browse-btn:hover {
+            background: #5a52d4;
+            transform: translateY(-2px);
+        }
+        
+        #fileInput {
+            display: none;
+        }
+        
+        #fileName {
+            display: block;
+            margin-top: 10px;
+            color: #666;
+            font-style: italic;
+        }
+        
+        .upload-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #36D7B7, #4cd964);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s;
+        }
+        
+        .upload-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(54, 215, 183, 0.4);
+        }
+        
+        .upload-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .status-box {
+            background: #f8f9ff;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border-left: 4px solid #6c63ff;
+        }
+        
+        .chat-area {
+            height: 400px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            background: #fafafa;
+        }
+        
+        .message {
+            margin-bottom: 15px;
+            padding: 10px 15px;
+            border-radius: 10px;
+            max-width: 80%;
+        }
+        
+        .user-message {
+            background: #6c63ff;
+            color: white;
+            margin-left: auto;
+        }
+        
+        .bot-message {
+            background: #e9ecef;
+            color: #333;
+            margin-right: auto;
+        }
+        
+        .chat-input {
+            display: flex;
+            gap: 10px;
+        }
+        
+        #questionInput {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+        }
+        
+        #questionInput:focus {
+            outline: none;
+            border-color: #6c63ff;
+        }
+        
+        .ask-btn {
+            background: #6c63ff;
+            color: white;
+            border: none;
+            padding: 0 25px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+        }
+        
+        .ask-btn:hover:not(:disabled) {
+            background: #5a52d4;
+        }
+        
+        .ask-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .sources {
+            background: #f0f2ff;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+        
+        .source-item {
+            padding: 8px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .source-item:last-child {
+            border-bottom: none;
+        }
+        
+        .alert {
+            padding: 15px;
+            border-radius: 10px;
+            margin: 10px 0;
+            display: none;
+        }
+        
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 PDF RAG System</h1>
+            <p>Upload PDFs and ask questions about their content</p>
+        </div>
+        
+        <div class="main-content">
+            <!-- Upload Section -->
+            <div class="upload-section">
+                <h2 class="section-title">📤 Upload PDF</h2>
+                
+                <div class="alert" id="uploadAlert"></div>
+                
+                <div class="upload-box" onclick="document.getElementById('fileInput').click()">
+                    <div>📄</div>
+                    <h3>Drag & Drop or Click to Browse</h3>
+                    <p>Supported format: PDF only</p>
+                    <button class="browse-btn">Browse Files</button>
+                </div>
+                
+                <input type="file" id="fileInput" accept=".pdf">
+                <span id="fileName">No file selected</span>
+                
+                <button class="upload-btn" id="uploadBtn" onclick="uploadPDF()" disabled>Upload PDF</button>
+                
+                <div class="status-box" id="statusBox">
+                    <strong>System Status:</strong>
+                    <div id="statusText">Checking...</div>
+                </div>
+            </div>
+            
+            <!-- Chat Section -->
+            <div class="chat-section">
+                <h2 class="section-title">💬 Ask Questions</h2>
+                
+                <div class="alert" id="chatAlert"></div>
+                
+                <div class="chat-area" id="chatArea">
+                    <div class="message bot-message">
+                        👋 Hello! Upload a PDF first, then ask me questions about its content.
+                    </div>
+                </div>
+                
+                <div class="chat-input">
+                    <input type="text" id="questionInput" placeholder="Ask a question about the PDF content...">
+                    <button class="ask-btn" id="askBtn" onclick="askQuestion()" disabled>Ask</button>
+                </div>
+                
+                <div class="sources" id="sourcesSection" style="display: none;">
+                    <h4>📚 Sources:</h4>
+                    <div id="sourcesList"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const fileInput = document.getElementById('fileInput');
+        const fileName = document.getElementById('fileName');
+        const uploadBtn = document.getElementById('uploadBtn');
+        const statusText = document.getElementById('statusText');
+        const questionInput = document.getElementById('questionInput');
+        const askBtn = document.getElementById('askBtn');
+        const chatArea = document.getElementById('chatArea');
+        const sourcesSection = document.getElementById('sourcesSection');
+        const sourcesList = document.getElementById('sourcesList');
+        const uploadAlert = document.getElementById('uploadAlert');
+        const chatAlert = document.getElementById('chatAlert');
+        
+        // Initialize
+        checkSystemStatus();
+        
+        // File selection handler
+        fileInput.addEventListener('change', function() {
+            if (this.files.length > 0) {
+                const file = this.files[0];
+                fileName.textContent = file.name;
+                uploadBtn.disabled = false;
+                hideAlert(uploadAlert);
+            } else {
+                fileName.textContent = 'No file selected';
+                uploadBtn.disabled = true;
+            }
+        });
+        
+        // Upload PDF
+        function uploadPDF() {
+            const file = fileInput.files[0];
+            if (!file) return;
+            
+            const formData = new FormData();
+            formData.append('pdf', file);
+            
+            // Show loading
+            uploadBtn.innerHTML = 'Uploading...';
+            uploadBtn.disabled = true;
+            
+            fetch('/upload', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showAlert(uploadAlert, `✅ ${data.message} (${data.pages} pages, ${data.chunks} chunks)`, 'success');
+                    
+                    // Reset file input
+                    fileInput.value = '';
+                    fileName.textContent = 'No file selected';
+                    
+                    // Enable chat
+                    askBtn.disabled = false;
+                    questionInput.disabled = false;
+                    
+                    // Update chat message
+                    addMessage(`✅ I've processed "${data.filename}". You can now ask me questions about it!`, 'bot');
+                } else {
+                    showAlert(uploadAlert, `❌ ${data.error}`, 'error');
+                }
+                
+                // Update status
+                checkSystemStatus();
+            })
+            .catch(error => {
+                showAlert(uploadAlert, `❌ Upload failed: ${error.message}`, 'error');
+            })
+            .finally(() => {
+                uploadBtn.innerHTML = 'Upload PDF';
+                uploadBtn.disabled = fileInput.files.length === 0;
+            });
+        }
+        
+        // Ask question
+        function askQuestion() {
+            const question = questionInput.value.trim();
+            if (!question) return;
+            
+            // Add user message
+            addMessage(question, 'user');
+            
+            // Clear input
+            questionInput.value = '';
+            askBtn.disabled = true;
+            questionInput.disabled = true;
+            
+            // Hide sources
+            sourcesSection.style.display = 'none';
+            
+            // Show typing indicator
+            addMessage('Thinking...', 'bot');
+            
+            fetch('/ask', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ question: question })
+            })
+            .then(response => response.json())
+            .then(data => {
+                // Remove typing indicator
+                const messages = chatArea.querySelectorAll('.message');
+                if (messages.length > 0 && messages[messages.length - 1].textContent === 'Thinking...') {
+                    chatArea.removeChild(messages[messages.length - 1]);
+                }
+                
+                if (data.success) {
+                    // Add answer
+                    addMessage(data.answer, 'bot');
+                    
+                    // Show sources if available
+                    if (data.sources && data.sources.length > 0) {
+                        showSources(data.sources);
+                    }
+                } else {
+                    addMessage(`❌ ${data.error}`, 'bot');
+                }
+            })
+            .catch(error => {
+                // Remove typing indicator
+                const messages = chatArea.querySelectorAll('.message');
+                if (messages.length > 0 && messages[messages.length - 1].textContent === 'Thinking...') {
+                    chatArea.removeChild(messages[messages.length - 1]);
+                }
+                
+                addMessage(`❌ Error: ${error.message}`, 'bot');
+            })
+            .finally(() => {
+                askBtn.disabled = false;
+                questionInput.disabled = false;
+                questionInput.focus();
+            });
+        }
+        
+        // Check system status
+        function checkSystemStatus() {
+            fetch('/status')
+                .then(response => response.json())
+                .then(data => {
+                    let status = '❌ No PDF uploaded yet';
+                    if (data.status === 'ready') {
+                        status = `✅ System ready (${data.document_count} documents indexed)`;
+                        askBtn.disabled = false;
+                        questionInput.disabled = false;
+                    }
+                    statusText.textContent = status;
+                })
+                .catch(error => {
+                    statusText.textContent = '❌ Cannot check system status';
+                });
+        }
+        
+        // Helper functions
+        function addMessage(text, sender) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}-message`;
+            messageDiv.textContent = text;
+            chatArea.appendChild(messageDiv);
+            chatArea.scrollTop = chatArea.scrollHeight;
+        }
+        
+        function showSources(sources) {
+            sourcesList.innerHTML = '';
+            sources.forEach(source => {
+                const sourceDiv = document.createElement('div');
+                sourceDiv.className = 'source-item';
+                sourceDiv.innerHTML = `
+                    <strong>Source ${source.id}:</strong> Page ${source.page}<br>
+                    <small>${source.content}</small>
+                `;
+                sourcesList.appendChild(sourceDiv);
+            });
+            sourcesSection.style.display = 'block';
+        }
+        
+        function showAlert(alertElement, message, type) {
+            alertElement.textContent = message;
+            alertElement.className = `alert alert-${type}`;
+            alertElement.style.display = 'block';
+        }
+        
+        function hideAlert(alertElement) {
+            alertElement.style.display = 'none';
+        }
+        
+        // Allow pressing Enter to ask question
+        questionInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                askQuestion();
+            }
+        });
+    </script>
+</body>
+</html>
